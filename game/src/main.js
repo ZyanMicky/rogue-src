@@ -1,11 +1,11 @@
 // Emberfall Spire: a 15-floor roguelike deckbuilder. Climb, draft, fight, face the Tyrant.
 import { makeRng, seedFromQuery } from './random.js';
-import { STARTER_DECK, makeCard, rewardChoices, CARD_POOL } from './cards.js';
+import { HEROES, makeCard, rewardChoices, CARD_POOL } from './cards.js';
 import { encounterFor, makeEnemy } from './enemies.js';
 import { generateMap, findNode, availableNodes } from './map.js';
 import { startCombat, playCard, endTurn, combatWon, checkRevive } from './combat.js';
-import { grantRelic, hasRelic, RELICS } from './relics.js';
-import { el, renderHud, fighterHtml, combatBarHtml, mapHtml, cardHtml, toast, floater } from './render.js';
+import { grantRelic, applyRelicGain, hasRelic, RELICS } from './relics.js';
+import { el, renderHud, fighterHtml, combatBarHtml, mapHtml, cardHtml, deckHtml, toast, floater } from './render.js';
 import { sfx, toggleMute } from './audio.js';
 
 const rng = makeRng(seedFromQuery());
@@ -15,10 +15,14 @@ let screen = 'title';
 let selectedTarget = 0;
 let pendingReward = null;
 
-function newRun() {
+let chosenHero = 'knight';
+let chosenAscension = 0;
+function newRun(heroId = chosenHero, ascension = chosenAscension) {
+  const hero = HEROES[heroId] || HEROES.knight;
   run = {
-    hp: 84, maxHp: 84, gold: 99, floor: 1, potions: 2, revived: false,
-    deck: STARTER_DECK.map((id) => makeCard(id)),
+    hero: hero.id, ascension,
+    hp: hero.hp, maxHp: hero.hp, gold: 99, floor: 1, potions: 2, revived: false,
+    deck: hero.deck.map((id) => makeCard(id)),
     relics: [], map: generateMap(rng), currentNodeId: null,
     stats: { battles: 0, elites: 0, cardsPlayed: 0, goldEarned: 0, floorsClimbed: 0 },
   };
@@ -29,20 +33,26 @@ function setStage(html) { el('stage').innerHTML = html; renderHud(run); }
 
 function showTitle() {
   screen = 'title';
+  const heroCards = Object.values(HEROES).map((h) => `<button class="hero-card ${chosenHero === h.id ? 'picked' : ''}" data-hero="${h.id}">
+      <b>${h.icon} ${h.name}</b><span>❤ ${h.hp} HP · 🂠 ${h.deck.length} starter cards</span><span>${h.passive}</span></button>`).join('');
   setStage(`<div class="panel">
     <h1>🔥 EMBERFALL SPIRE</h1>
-    <p>A roguelike deckbuilder: climb <b>15 floors</b> of a burning spire with a growing
+    <p>A roguelike deckbuilder: climb <b>15 floors in 3 acts</b> with a growing
     <b>DECK</b>, spend <b>⚡ ENERGY</b> on cards from your <b>HAND</b>, read every enemy
-    <b>INTENT</b> before it lands, and kill the Spire Tyrant at the top — or fall trying.</p>
+    <b>INTENT</b> before it lands, and kill the two-phase Spire Tyrant — or fall trying.</p>
     <div class="stat-grid">
-      <div class="stat-box"><b>34</b>Cards</div><div class="stat-box"><b>10</b>Relics</div>
-      <div class="stat-box"><b>13</b>Enemy kinds</div><div class="stat-box"><b>15</b>Floors</div>
-      <div class="stat-box"><b>3</b>Energy / turn</div>
+      <div class="stat-box"><b>52</b>Cards</div><div class="stat-box"><b>16</b>Relics</div>
+      <div class="stat-box"><b>20</b>Enemy kinds</div><div class="stat-box"><b>3</b>Heroes</div>
+      <div class="stat-box"><b>8</b>Events</div><div class="stat-box"><b>15</b>Floors · 3 acts</div>
     </div>
+    <div class="hero-row">${heroCards}</div>
     <p>🖱️ Click cards &amp; rooms · <span class="kbd">1</span>–<span class="kbd">9</span> play card ·
-    <span class="kbd">Enter</span> end turn · <span class="kbd">M</span> map</p>
+    <span class="kbd">Enter</span> end turn · <span class="kbd">D</span> deck · <span class="kbd">M</span> map</p>
+    <button class="big-btn alt" id="asc-btn">⬆ ASCENSION ${chosenAscension} (harder foes, +gold)</button>
     <button class="big-btn" id="start-btn">⚔️ START THE CLIMB</button>
   </div>`);
+  document.querySelectorAll('.hero-card').forEach((b) => { b.onclick = () => { chosenHero = b.dataset.hero; newRun(); showTitle(); }; });
+  el('asc-btn').onclick = () => { chosenAscension = (chosenAscension + 1) % 3; newRun(); showTitle(); };
   el('start-btn').onclick = () => { sfx.coin(); showMap(); };
 }
 
@@ -71,7 +81,7 @@ function enterNode(nodeId) {
 
 function startBattle(node) {
   screen = 'combat';
-  const enemies = encounterFor(run.floor, node.type, rng);
+  const enemies = encounterFor(run.floor, node.type, rng, run.ascension || 0);
   combat = startCombat(run, enemies, rng);
   selectedTarget = 0;
   run.stats.battles++;
@@ -140,6 +150,7 @@ function battleWon() {
   const isElite = node && node.type === 'elite';
   let gold = rng.int(14, 26) + (isElite ? 30 : 0);
   if (hasRelic(run, 'golden-idol')) gold = Math.floor(gold * 1.4);
+  gold = Math.floor(gold * (1 + (run.ascension || 0) * 0.15));
   run.gold += gold;
   run.stats.goldEarned += gold;
   run.hp = Math.min(run.maxHp, run.hp + 6 + (hasRelic(run, 'iron-heart') ? 4 : 0)); // ember warmth between fights
@@ -175,7 +186,7 @@ function takeReward(i) {
 
 function showRest() {
   screen = 'rest';
-  const heal = Math.floor(run.maxHp * 0.3);
+  const heal = Math.floor(run.maxHp * 0.3) + (hasRelic(run, 'rest-charm') ? 15 : 0);
   const upgradeable = run.deck.filter((c) => !c.upgraded);
   setStage(`<div class="panel">
     <h2>🔥 REST SITE — Floor ${run.floor}</h2>
@@ -208,7 +219,8 @@ function showRest() {
 
 function showShop() {
   screen = 'shop';
-  const cards = rewardChoices(rng, 3).map((c) => ({ card: c, price: c.rarity === 'rare' ? 150 : c.rarity === 'uncommon' ? 95 : 55 }));
+  const disc = hasRelic(run, 'merchant-seal') ? 0.75 : 1;
+  const cards = rewardChoices(rng, 3).map((c) => ({ card: c, price: Math.round((c.rarity === 'rare' ? 150 : c.rarity === 'uncommon' ? 95 : 55) * disc) }));
   const relic = RELICS.find((r) => !run.relics.includes(r.id));
   setStage(`<div class="panel">
     <h2>🪙 EMBER MARKET — Floor ${run.floor}</h2>
@@ -219,9 +231,10 @@ function showShop() {
       ${relic ? `<div class="shop-item"><div class="card power rare"><div class="card-name">${relic.name}</div>
         <div class="card-art">${relic.icon}</div><div class="card-type">RELIC</div>
         <div class="card-text">${relic.text}</div></div>
-        <div class="price">🪙 160 GOLD</div><button class="big-btn" id="buy-relic">BUY RELIC</button></div>` : ''}
+        <div class="price">🪙 ${Math.round(160 * disc)} GOLD</div><button class="big-btn" id="buy-relic">BUY RELIC</button></div>` : ''}
     </div>
-    <button class="big-btn alt" id="shop-remove">🗑️ Remove a card — 75 GOLD</button>
+    <button class="big-btn alt" id="shop-potion">🧪 Buy Ember Potion — ${Math.round(50 * disc)} GOLD</button>
+    <button class="big-btn alt" id="shop-remove">🗑️ Remove a card — ${Math.round(75 * disc)} GOLD</button>
     <button class="big-btn" id="shop-leave">Leave → MAP</button>
   </div>`);
   document.querySelectorAll('[data-buy]').forEach((btn) => {
@@ -235,14 +248,21 @@ function showShop() {
   });
   const relicBtn = el('buy-relic');
   if (relicBtn) relicBtn.onclick = () => {
-    if (run.gold < 160) return toast('🪙 Not enough GOLD!');
-    run.gold -= 160; run.relics.push(relic.id); sfx.win();
+    const price = Math.round(160 * disc);
+    if (run.gold < price) return toast('🪙 Not enough GOLD!');
+    run.gold -= price; applyRelicGain(run, relic.id); sfx.win();
     toast(`${relic.icon} ${relic.name} acquired!`);
     renderHud(run); relicBtn.disabled = true; relicBtn.textContent = 'SOLD';
   };
+  el('shop-potion').onclick = () => {
+    const price = Math.round(50 * disc);
+    if (run.gold < price) return toast('🪙 Not enough GOLD!');
+    run.gold -= price; run.potions++; sfx.coin(); toast(`🧪 Potion bought — ×${run.potions}`); renderHud(run);
+  };
   el('shop-remove').onclick = () => {
-    if (run.gold < 75 || run.deck.length <= 5) return toast('🪙 Need 75 GOLD and a deck over 5 cards.');
-    run.gold -= 75;
+    const price = Math.round(75 * disc);
+    if (run.gold < price || run.deck.length <= 5) return toast(`🪙 Need ${price} GOLD and a deck over 5 cards.`);
+    run.gold -= price;
     const idx = run.deck.findIndex((c) => c.rarity === 'starter');
     const removed = run.deck.splice(idx >= 0 ? idx : 0, 1)[0];
     sfx.coin(); toast(`🗑️ Removed ${removed.name} — DECK ${run.deck.length}`);
@@ -266,6 +286,26 @@ function showEvent() {
       a:'🔨 Pay 40 GOLD → upgrade a card', b:'🪙 Scavenge → +45 GOLD',
       doA:() => { if (run.gold < 40) return '🪙 Not enough GOLD.'; run.gold -= 40; const c = run.deck.find((x) => !x.upgraded); if (c) run.deck[run.deck.indexOf(c)] = makeCard(c.id, true); return c ? `🔨 ${c.name}+ forged!` : 'Nothing to upgrade.'; },
       doB:() => { run.gold += 45; return '🪙 +45 GOLD scavenged.'; } },
+    { title:'❓ Mirror of Ashes', text:'Your reflection holds your best card. It offers a copy — for a memory.',
+      a:'🪞 Copy a card (lose 6 HP)', b:'🚶 Turn away',
+      doA:() => { run.hp -= 6; const c = run.deck.find((x) => x.rarity === 'rare') || run.deck[run.deck.length - 1]; run.deck.push(makeCard(c.id, c.upgraded)); return `🪞 Copied ${c.name}! DECK ${run.deck.length}`; },
+      doB:() => 'The mirror fogs over.' },
+    { title:'❓ Blood Fountain', text:'The fountain runs red and warm. Drink deep, or fill your flask?',
+      a:'🩸 Drink → heal 18 HP', b:'🧪 Fill flask → +1 POTION',
+      doA:() => { run.hp = Math.min(run.maxHp, run.hp + 18); return '❤️ Healed 18 HP'; },
+      doB:() => { run.potions++; return `🧪 +1 POTION (×${run.potions})`; } },
+    { title:'❓ The Wandering Smith', text:'"One card, reforged perfect. Or I melt a weak one down for gold."',
+      a:'🔨 Upgrade a card free', b:'🗑️ Melt a starter → +60 GOLD',
+      doA:() => { const c = run.deck.find((x) => !x.upgraded && x.rarity !== 'starter') || run.deck.find((x) => !x.upgraded); if (c) run.deck[run.deck.indexOf(c)] = makeCard(c.id, true); return c ? `🔨 ${c.name}+ forged!` : 'Nothing to upgrade.'; },
+      doB:() => { const i = run.deck.findIndex((x) => x.rarity === 'starter'); if (i >= 0 && run.deck.length > 5) run.deck.splice(i, 1); run.gold += 60; return '🪙 +60 GOLD, deck thinned.'; } },
+    { title:'❓ Ember Lottery', text:'A brazier of numbered coals. Stake gold on the flame you fancy.',
+      a:'🎰 Stake 30 GOLD (50% win 90)', b:'🪙 Take 15 GOLD, no risk',
+      doA:() => { if (run.gold < 30) return '🪙 Not enough GOLD.'; run.gold -= 30; if (rng.chance(0.5)) { run.gold += 90; return '🎉 +90 GOLD!'; } return '💀 The coal dies. -30 GOLD.'; },
+      doB:() => { run.gold += 15; return '🪙 +15 GOLD'; } },
+    { title:'❓ Cursed Tome', text:'Pages whisper card names. Read it and grow stronger — and frailer.',
+      a:'📖 Read → gain a RARE card, -8 HP', b:'🔥 Burn it → +40 GOLD',
+      doA:() => { run.hp -= 8; const rares = CARD_POOL.filter((c) => c.rarity === 'rare'); const c = makeCard(rng.pick(rares).id); run.deck.push(c); return `📖 ${c.name} joins your DECK!`; },
+      doB:() => { run.gold += 40; return '🔥 +40 GOLD from the ashes.'; } },
   ];
   const ev = rng.pick(events);
   setStage(`<div class="panel"><h2>${ev.title}</h2><p>${ev.text}</p>
@@ -284,7 +324,7 @@ function runStatsHtml() {
     <div class="stat-box"><b>${run.deck.length}</b>Deck cards</div>
     <div class="stat-box"><b>${run.stats.battles}</b>Battles</div>
     <div class="stat-box"><b>${run.stats.cardsPlayed}</b>Cards played</div>
-    <div class="stat-box"><b>${run.relics.length}/10</b>Relics</div>
+    <div class="stat-box"><b>${run.relics.length}/16</b>Relics</div>
     <div class="stat-box"><b>${run.gold}</b>Gold left</div>
   </div>`;
 }
@@ -316,60 +356,90 @@ function playerDied() {
 }
 
 // Deterministic screenshot staging: real game state, seeded, rich mid-run scenes.
+// v2 staging: three-foe cover with mixed intents, a 4-choice draft over the
+// deck inventory, and a phase-2 boss about to summon — no two hands alike.
 function stageShot(kind) {
-  newRun();
-  run.floor = 7;
-  run.hp = 54; run.gold = 187; run.potions = 2;
-  run.relics = ['ember-crown', 'tower-shield', 'war-drum'];
-  run.deck.push(makeCard('ember-rain'), makeCard('pyre-blade', true), makeCard('battle-focus'),
-    makeCard('serpent-fang'), makeCard('demon-form'), makeCard('iron-stance', true));
-  run.stats = { battles: 6, elites: 1, cardsPlayed: 41, goldEarned: 210, floorsClimbed: 6 };
-  // Mark the road already climbed so the map shows progress.
+  newRun(kind === 'boss' ? 'knight' : 'witch', 1);
+  run.floor = 8;
+  run.hp = 51; run.gold = 214; run.potions = 3;
+  run.relics = ['ember-crown', 'tower-shield', 'war-drum', 'lucky-coin', 'thorn-mail'];
+  run.deck.push(makeCard('venom-burst'), makeCard('poison-darts'), makeCard('bramble-guard'),
+    makeCard('aegis-form'), makeCard('cinder-spear', true), makeCard('battle-focus'),
+    makeCard('headsman'), makeCard('starfall'));
+  run.stats = { battles: 7, elites: 2, cardsPlayed: 58, goldEarned: 286, floorsClimbed: 7 };
   let node = run.map[0][1];
-  for (let f = 0; f < 6; f++) {
+  for (let f = 0; f < 7; f++) {
     node.done = true;
     run.currentNodeId = node.id;
-    const nextId = node.next[0];
-    node = findNode(run.map, nextId);
+    node = findNode(run.map, node.next[0]);
   }
   if (kind === 'map') { showMap(); return; }
+  if (kind === 'title') { showTitle(); return; }
+  if (kind === 'deck') { showDeck(); return; }
+  if (kind === 'shop') { run.floor = 9; showShop(); return; }
   if (kind === 'reward') {
-    run.currentNodeId = run.map[6][1].id;
-    pendingReward = [makeCard('cataclysm'), makeCard('triple-flame'), makeCard('phoenix-guard')];
+    pendingReward = [makeCard('starfall'), makeCard('headsman'), makeCard('storm-heart'), makeCard('grand-slam')];
     screen = 'reward';
+    const strip = run.deck.map((c) => `<span class="deck-chip ${c.type}">${c.icon} ${c.name}${c.upgraded ? '+' : ''}</span>`).join('');
     setStage(`<div class="panel">
-      <h2>🏆 VICTORY! +42 🪙 GOLD</h2>
-      <p>💀 Elite slain! Relic gained: <b>🥁 War Drum</b> — Attacks deal +1 damage.</p>
-      <p><b>Choose 1 card</b> to add to your DECK (${run.deck.length} cards) — or skip to keep it lean.</p>
+      <h2>🏆 ELITE SLAIN! +58 🪙 GOLD · 🧪 +1 POTION</h2>
+      <p>💀 Relic gained: <b>🌵 Thorn Mail</b> — start each battle with 3 Thorns.
+      🪙 Lucky Coin: <b>draft 1 of 4 cards</b> for your DECK (${run.deck.length} cards) — or skip to keep it lean.</p>
       <div class="choice-row">${pendingReward.map((c, i) => `<div class="shop-item">${cardHtml(c)}<div class="price">Press ${i + 1} / click</div></div>`).join('')}</div>
+      <div class="deck-strip"><b>🂠 YOUR DECK (${run.deck.length}):</b> ${strip}</div>
       <button class="big-btn alt">Skip card → MAP</button>
     </div>`);
     return;
   }
   const isBoss = kind === 'boss';
-  if (isBoss) { run.floor = 15; run.hp = 47; }
+  if (isBoss) { run.floor = 15; run.hp = 44; run.ascension = 1; }
   const enemies = isBoss
-    ? [makeEnemy('spire-tyrant', rng, 15), makeEnemy('cinder-imp', rng, 15)]
-    : [makeEnemy('dusk-knight', rng, 7), makeEnemy('thorn-witch', rng, 7)];
-  enemies[0].hp = Math.floor(enemies[0].maxHp * (isBoss ? 0.62 : 0.78));
-  enemies[0].vuln = 2; enemies[0].poison = 4;
-  enemies[0].moveIndex = 2; // staged scene: the big ATTACK intent is showing
-  if (enemies[1]) enemies[1].moveIndex = isBoss ? 2 : 1;
-  if (enemies[1]) enemies[1].weak = 1;
+    ? [makeEnemy('spire-tyrant', rng, 15, 1), makeEnemy('cinder-imp', rng, 15, 1), makeEnemy('ember-bat', rng, 15, 1)]
+    : [makeEnemy('dusk-knight', rng, 8, 1), makeEnemy('thorn-witch', rng, 8, 1), makeEnemy('ash-spider', rng, 8, 1)];
+  enemies[0].hp = Math.floor(enemies[0].maxHp * (isBoss ? 0.46 : 0.72));
+  enemies[0].vuln = 2; enemies[0].poison = isBoss ? 7 : 5;
+  enemies[0].moveIndex = isBoss ? 3 : 0; // boss: SUMMON intent; knight: DEFEND intent
+  enemies[1].moveIndex = isBoss ? 2 : 1; enemies[1].weak = 1; // imp/witch: ATTACK intent
+  enemies[2].moveIndex = isBoss ? 2 : 1; // bat: BUFF intent; spider: DEBUFF intent
+  if (!isBoss) enemies[2].poison = 3;
   combat = startCombat(run, enemies, rng);
-  combat.hand = [makeCard('pyre-blade', true), makeCard('ember-rain'), makeCard('iron-stance', true),
-    makeCard('serpent-fang'), makeCard('battle-focus')];
+  combat.hand = isBoss
+    ? [makeCard('grand-slam'), makeCard('headsman'), makeCard('bulwark'), makeCard('war-chant'), makeCard('ember-rebirth')]
+    : [makeCard('venom-burst'), makeCard('poison-darts'), makeCard('cinder-spear', true),
+       makeCard('bramble-guard'), makeCard('battle-focus'), makeCard('aegis-form')];
   combat.energy = isBoss ? 3 : 4;
-  combat.block = 11;
-  combat.strength = 2;
-  combat.turn = isBoss ? 4 : 3;
+  combat.block = 11; combat.strength = 2; combat.thorns = 3;
+  combat.powers = isBoss ? ['emberheart', 'storm'] : ['aegis'];
+  combat.turn = isBoss ? 5 : 3;
+  combat.drawPile = run.deck.slice(0, isBoss ? 5 : 6);
+  combat.discardPile = run.deck.slice(0, isBoss ? 6 : 4);
+  combat.exhaustPile = run.deck.slice(6, 8);
   combat.log = isBoss
-    ? ['👹 The Tyrant enrages — PHASE 2!', '☠️ Poison deals 4 to the Tyrant.', '🛡️ You hold 11 Block.']
-    : ['⚔️ Dusk Knight raises his blade…', '💔 Vulnerable: Knight takes +50% damage.', '🛡️ You hold 11 Block.'];
+    ? ['👹 PHASE 2: the Tyrant will SUMMON an imp!', '☠️ Poison 7 ticks on the Tyrant.', '🌟 Emberheart + Storm Heart active.']
+    : ['🛡️ Dusk Knight will DEFEND — hit the Witch first!', '☠️ Poison spreads: Knight 5, Spider 3.', '🌵 Thorns 3 · 🔰 Aegis keeps half your Block.'];
   screen = 'combat';
   renderCombat();
+  // Staged damage numbers, frozen mid-flight so the frame shows the hit landing.
+  const staged = isBoss ? [['-21', 47, 470], ['☠️ -7', 52, 540, 'heal'], ['BLOCKED', 15, 425, 'block']]
+                        : [['-14', 40, 470], ['☠️ -5', 45, 545, 'heal'], ['🌵 -3', 78, 480]];
+  for (const [text, left, bottom, cls] of staged) {
+    const d = document.createElement('div');
+    d.className = `floater staged ${cls || ''}`; d.textContent = text;
+    d.style.left = `${left}%`; d.style.bottom = `${bottom}px`;
+    el('floaters').appendChild(d);
+  }
 }
 
+let deckReturn = null;
+function showDeck() {
+  deckReturn = screen; screen = 'deck';
+  setStage(deckHtml(run));
+  el('deck-close').onclick = () => {
+    if (deckReturn === 'combat' && combat) { screen = 'combat'; renderCombat(); }
+    else if (deckReturn === 'title') showTitle();
+    else showMap();
+  };
+}
 function spawnEmbers() {
   const wrap = el('embers');
   for (let i = 0; i < 26; i++) {
@@ -388,6 +458,7 @@ document.addEventListener('keydown', (event) => {
   else if (screen === 'combat' && event.key === 'Enter') doEndTurn();
   else if (screen === 'reward' && /^[1-4]$/.test(event.key)) takeReward(Number(event.key) - 1);
   else if (event.key.toLowerCase() === 'm' && run && screen !== 'combat') showMap();
+  else if (event.key.toLowerCase() === 'd' && run && screen !== 'deck') showDeck();
 });
 el('potion-btn').onclick = () => {
   if (!run || run.potions <= 0) return toast('🧪 No potions left!');
@@ -398,6 +469,7 @@ el('potion-btn').onclick = () => {
   renderHud(run);
   if (screen === 'combat' && combat) renderCombat();
 };
+el('hud-deck').onclick = () => { if (run && screen !== 'deck') showDeck(); };
 el('mute-btn').onclick = () => { el('mute-btn').textContent = toggleMute() ? '🔇' : '🔊'; };
 
 spawnEmbers();

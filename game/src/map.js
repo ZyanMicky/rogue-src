@@ -1,3 +1,6 @@
+// Three acts of five floors each, named on the map so the road reads as a journey.
+export const ACTS = ['I · Ashen Halls', 'II · Ember Galleries', "III · Tyrant's Crown"];
+export const actOf = (floor) => ACTS[Math.min(2, Math.floor((floor - 1) / 5))];
 // Branching 15-floor map: battle / elite / rest / shop / event rooms under one boss.
 export const NODE_META = {
   battle:{ icon:'⚔️', label:'BATTLE' }, elite:{ icon:'💀', label:'ELITE' },
