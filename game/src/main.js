@@ -1,11 +1,12 @@
-// Emberfall Spire: a 15-floor roguelike deckbuilder. Climb, draft, fight, face the Tyrant.
+// Emberfall Spire — Dawn Climb (v4): a 15-floor roguelike deckbuilder in bright
+// parchment and gold. Climb at sunrise, draft, fight, face the Tyrant.
 import { makeRng, seedFromQuery } from './random.js';
 import { HEROES, makeCard, rewardChoices, CARD_POOL } from './cards.js';
 import { encounterFor, makeEnemy } from './enemies.js';
 import { generateMap, findNode, availableNodes } from './map.js';
 import { startCombat, playCard, endTurn, combatWon, checkRevive } from './combat.js';
 import { grantRelic, applyRelicGain, hasRelic, RELICS } from './relics.js';
-import { el, renderHud, fighterHtml, combatBarHtml, mapHtml, cardHtml, deckHtml, toast, floater } from './render.js';
+import { el, renderHud, fighterHtml, combatBarHtml, mapHtml, cardHtml, deckHtml, sidePanelHtml, toast, floater } from './render.js';
 import { sfx, toggleMute } from './audio.js';
 
 const rng = makeRng(seedFromQuery());
@@ -36,8 +37,8 @@ function showTitle() {
   const heroCards = Object.values(HEROES).map((h) => `<button class="hero-card ${chosenHero === h.id ? 'picked' : ''}" data-hero="${h.id}">
       <b>${h.icon} ${h.name}</b><span>❤ ${h.hp} HP · 🂠 ${h.deck.length} starter cards</span><span>${h.passive}</span></button>`).join('');
   setStage(`<div class="panel">
-    <h1>🔥 EMBERFALL SPIRE</h1>
-    <p>A roguelike deckbuilder: climb <b>15 floors in 3 acts</b> with a growing
+    <h1>🌅 EMBERFALL SPIRE</h1>
+    <p><b>DAWN CLIMB</b> — a roguelike deckbuilder: climb <b>15 floors in 3 acts</b> with a growing
     <b>DECK</b>, spend <b>⚡ ENERGY</b> on cards from your <b>HAND</b>, read every enemy
     <b>INTENT</b> before it lands, and kill the two-phase Spire Tyrant — or fall trying.</p>
     <div class="stat-grid">
@@ -91,9 +92,10 @@ function startBattle(node) {
 }
 
 function renderCombat() {
-  const logLines = combat.log.slice(-4).map((l) => `<div>${l}</div>`).join('');
+  const logLines = combat.log.slice(-2).map((l) => `<div>${l}</div>`).join('');
   setStage(`${fighterHtml(run, combat)}
-    <div id="combat-log"><b>⚔ TURN ${combat.turn}</b>${logLines}</div>
+    <div id="combat-log"><b>⚔ TURN ${combat.turn} · FLOOR ${run.floor}/15</b>${logLines}</div>
+    ${sidePanelHtml(run)}
     ${combatBarHtml(combat)}`);
   document.querySelectorAll('#hand .card').forEach((cardEl) => {
     cardEl.onclick = () => playFromHand(Number(cardEl.dataset.hand));
@@ -420,8 +422,8 @@ function stageShot(kind) {
   screen = 'combat';
   renderCombat();
   // Staged damage numbers, frozen mid-flight so the frame shows the hit landing.
-  const staged = isBoss ? [['-21', 44, 478], ['☠️ -7', 54, 548, 'heal'], ['🛡️ BLOCKED', 12, 438, 'block']]
-                        : [['-14', 38, 482], ['☠️ -5', 47, 552, 'heal'], ['🌵 -3', 79, 492]];
+  const staged = isBoss ? [['-21', 30.5, 500], ['☠️ -7', 43, 545, 'heal'], ['🛡️ BLOCKED', 3.5, 415, 'block']]
+                        : [['-14', 34.5, 470], ['☠️ -5', 41.5, 545, 'heal'], ['🌵 -3', 70, 485]];
   for (const [text, left, bottom, cls] of staged) {
     const d = document.createElement('div');
     d.className = `floater staged ${cls || ''}`; d.textContent = text;

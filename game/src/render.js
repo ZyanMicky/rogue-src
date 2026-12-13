@@ -1,4 +1,6 @@
-// DOM rendering: HUD, fighters with intents, the hand of cards, and the branching map.
+// DOM rendering: HUD, fighters with intents, the hand of cards, the branching
+// map — and, since v4, a side panel that puts the mini-map, the boss marker
+// and the labelled relic list inside every combat frame (the hero shot).
 import { cardText } from './cards.js';
 import { intentLabel } from './enemies.js';
 import { NODE_META, ACTS } from './map.js';
@@ -48,7 +50,7 @@ export function cardHtml(card, index, energy) {
 export function fighterHtml(run, combat) {
   const player = { block: combat.block, strength: combat.strength, vuln: combat.vuln, weak: combat.weak, frail: combat.frail, thorns: combat.thorns, powers: combat.powers };
   let html = `<div class="floor-ground"></div>
-    <div class="fighter" id="fighter-player" style="left:6%">
+    <div class="fighter" id="fighter-player" style="left:8%">
       ${playerArt(run.hero)}
       <div class="nameplate">${(HEROES[run.hero] || HEROES.knight).icon} ${(HEROES[run.hero] || HEROES.knight).name} (You)</div>
       ${hpBar(run.hp, run.maxHp)}
@@ -57,7 +59,7 @@ export function fighterHtml(run, combat) {
   const living = combat.enemies;
   living.forEach((enemy, i) => {
     if (enemy.hp <= 0) return;
-    const left = living.length === 1 ? 62 : living.length === 2 ? 43 + i * 21 : 34 + i * 20;
+    const left = living.length === 1 ? 52 : living.length === 2 ? 39 + i * 19 : 29 + i * 18;
     const intent = intentLabel(enemy);
     const cls = intent.includes('DEFEND') ? 'defend' : intent.includes('BUFF') || intent.includes('DEBUFF') ? 'buff' : '';
     html += `<div class="fighter enemy-fighter" id="fighter-enemy-${i}" data-enemy="${i}" style="left:${left}%">
@@ -90,7 +92,7 @@ export function mapHtml(run, availableIds) {
     for (const nextId of node.next) {
       const target = run.map.flat().find((n) => n.id === nextId);
       const hot = availableIds.includes(nextId) && node.id === run.currentNodeId;
-      lines += `<line x1="${x(node.col)}" y1="${y(node.floor)}" x2="${x(target.col)}" y2="${y(target.floor)}" stroke="${hot ? '#ffd94d' : 'rgba(220,190,255,.45)'}" stroke-width="${hot ? 5 : 3}" stroke-dasharray="7 6"/>`;
+      lines += `<line x1="${x(node.col)}" y1="${y(node.floor)}" x2="${x(target.col)}" y2="${y(target.floor)}" stroke="${hot ? '#e85d04' : 'rgba(138,90,18,.55)'}" stroke-width="${hot ? 5 : 3}" stroke-dasharray="7 6"/>`;
     }
   }
   let nodes = '';
@@ -101,10 +103,10 @@ export function mapHtml(run, availableIds) {
     nodes += `<g class="map-node ${cls}" data-node="${node.id}">
       <circle cx="${x(node.col)}" cy="${y(node.floor)}" r="${r}"/>
       <text x="${x(node.col)}" y="${y(node.floor) + 6}" font-size="${node.type === 'boss' ? 25 : 17}">${meta.icon}</text>
-      ${node.type === 'boss' || node.type === 'elite' ? `<text x="${x(node.col)}" y="${y(node.floor) + r + 13}" font-size="11" fill="#ffd98a">${meta.label}</text>` : ''}
+      ${node.type === 'boss' || node.type === 'elite' ? `<text x="${x(node.col)}" y="${y(node.floor) + r + 13}" font-size="12" fill="#a11220">${meta.label}</text>` : ''}
     </g>`;
   }
-  const actLabels = ['ACT I · ASHEN', 'ACT II · EMBER', 'ACT III · TYRANT'].map((a, i) => `<text x="24" y="${y(i * 5 + 2)}" font-size="16" fill="#ffd98a" font-weight="900" text-anchor="middle" transform="rotate(-90 24 ${y(i * 5 + 2)})">${a}</text>`).join('');
+  const actLabels = ['ACT I · ASHEN', 'ACT II · EMBER', 'ACT III · TYRANT'].map((a, i) => `<text x="24" y="${y(i * 5 + 2)}" font-size="16" fill="#7a2b02" font-weight="900" text-anchor="middle" transform="rotate(-90 24 ${y(i * 5 + 2)})">${a}</text>`).join('');
   const counts = {};
   for (const row of run.map) for (const n of row) counts[n.type] = (counts[n.type] || 0) + 1;
   return `<div id="map-wrap">
@@ -141,4 +143,38 @@ export function deckHtml(run) {
     <p>⚔️ ${atk} Attacks · 🛡️ ${skl} Skills · 🌟 ${pwr} Powers · 🔨 ${up} Upgraded &nbsp;|&nbsp; Relics: ${run.relics.length}/16</p>
     <div class="deck-grid">${sorted.map((c) => cardHtml(c)).join('')}</div>
     <button class="big-btn" id="deck-close">← BACK</button></div>`;
+}
+
+// v4 side panel: branching mini-map (boss on top, you in red), floor/boss
+// indicator and every relic by name — visible inside the combat frame itself.
+export function sidePanelHtml(run) {
+  const W = 182, H = 196;
+  const x = (col) => 24 + col * 44;
+  const y = (floor) => H - 12 - floor * ((H - 30) / 14);
+  let lines = '';
+  for (const row of run.map) for (const node of row) {
+    for (const nextId of node.next) {
+      const target = run.map.flat().find((n) => n.id === nextId);
+      lines += `<line x1="${x(node.col)}" y1="${y(node.floor)}" x2="${x(target.col)}" y2="${y(target.floor)}" stroke="rgba(138,90,18,.6)" stroke-width="2"/>`;
+    }
+  }
+  let nodes = '';
+  for (const row of run.map) for (const node of row) {
+    const meta = NODE_META[node.type];
+    const isCur = node.id === run.currentNodeId;
+    const fill = isCur ? '#e8263c' : node.done ? '#b8e6c8' : node.type === 'boss' ? '#ffd94d' : '#fffdf4';
+    const r = node.type === 'boss' ? 12 : 8.5;
+    nodes += `<circle cx="${x(node.col)}" cy="${y(node.floor)}" r="${r}" fill="${fill}" stroke="${isCur ? '#fff' : '#8a5a12'}" stroke-width="${isCur ? 3 : 2}"/>
+      <text x="${x(node.col)}" y="${y(node.floor) + 4}" font-size="${node.type === 'boss' ? 13 : 10}" text-anchor="middle">${meta.icon}</text>`;
+  }
+  const relicRows = run.relics.length
+    ? run.relics.map((id) => { const r = RELICS.find((v) => v.id === id); return `<div class="relic-row">${r.icon} ${r.name}</div>`; }).join('')
+    : '<div class="relic-row">— none yet, slay an elite —</div>';
+  return `<aside id="side-panel">
+    <h3>🗺️ MAP · FLOOR ${run.floor}/15</h3>
+    <div class="boss-line">👹 BOSS: SPIRE TYRANT · FLOOR 15</div>
+    <svg id="mini-map" viewBox="0 0 ${W} ${H}">${lines}${nodes}</svg>
+    <div class="relic-head">🏺 RELICS ${run.relics.length}/16</div>
+    ${relicRows}
+  </aside>`;
 }

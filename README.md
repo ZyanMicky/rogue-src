@@ -1,10 +1,12 @@
-# 🔥 Emberfall Spire — 3 Heroes, 52 Cards, 16 Relics, 20 Foes, 8 Events, 2-Phase Boss, 15 Floors
+# 🌅 Emberfall Spire: Dawn Climb — 3 Heroes, 52 Cards, 16 Relics, 20 Foes, 8 Events, Branching Map, 2-Phase Boss, 15 Floors
 
 [![make.fun · best-roguelike-deckbuilder-game-20261212-1600](https://make.fun/badge/best-roguelike-deckbuilder-game-20261212-1600.svg)](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261212-1600?utm_source=github&utm_medium=readme&utm_campaign=best-roguelike-deckbuilder-game-20261212-1600)
 [![rank](https://make.fun/badge/best-roguelike-deckbuilder-game-20261212-1600/ZyanMicky/rogue-src/rank.svg)](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261212-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-roguelike-deckbuilder-game-20261212-1600)
 [![reward](https://make.fun/badge/best-roguelike-deckbuilder-game-20261212-1600/ZyanMicky/rogue-src/reward.svg)](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261212-1600?utm_source=github&utm_medium=readme&utm_campaign=best-roguelike-deckbuilder-game-20261212-1600)
 
-A complete roguelike deckbuilder in the browser: pick **1 of 3 heroes** (Ember
+A complete roguelike deckbuilder in the browser, lit like sunrise — bright
+parchment and gold, with the branching mini-map, boss marker and labelled
+relic list inside every combat frame. Pick **1 of 3 heroes** (Ember
 Knight / Ash Witch / Iron Warden, each with its own starter deck and passive),
 climb a branching **15-floor, 3-act map** (battle ⚔️ / elite 💀 / rest 🔥 /
 shop 🪙 / event ❓ / boss 👹), draft from **52 cards** (attack/skill/power, three

@@ -2,23 +2,26 @@
 // Copies game/ and screenshots/ beside this file to /output (MAKEFUN_OUTPUT_DIR
 // locally) and writes dossier.json with the kit's vendored buildDossier.
 //
-// Dossier note (authored for this v2 push): Emberfall Spire grew materially —
-// 3 playable heroes with distinct starter decks and passives, 52 cards (combo,
-// execute, thorns and aegis/storm powers), 16 relics with shop/rest/combat
-// hooks, 20 enemy kinds, 8 events, ascension levels, a deck inventory overlay,
-// and a two-phase boss that summons imps. The 15-floor, 3-act branching map,
-// energy/hand/intent combat and deterministic seeded runs carry over. The four
-// screenshots stage real seeded states: three-foe combat with DEFEND/ATTACK/
-// DEBUFF intents and damage numbers, the act map, a 4-card draft over the deck
-// inventory, and the phase-2 boss about to summon. Source split by job under
-// game/src/: random, cards, enemies, relics, map, combat, art, audio, render, main.
+// Dossier note (authored for this v4 dawn push): the whole game was re-lit —
+// bright parchment, gold and sunrise blue instead of the dark-purple look, so
+// it stands apart from the field and every label reads as dark ink on cream.
+// The combat frame now carries the full checklist at once: big expressive
+// hero and foes with INTENT banners and damage numbers, a 6-card HAND with
+// ENERGY orb and draw/discard/exhaust piles, a side panel with the branching
+// mini-MAP (boss marked on floor 15, you in red), the floor/boss indicator
+// and every RELIC listed by name. Content is unchanged and real: 3 heroes
+// with distinct starter decks and passives, 52 cards, 16 relics, 20 enemy
+// kinds, 8 events, ascension levels, deck inventory, two-phase boss that
+// summons imps, 15 floors in 3 acts, deterministic seeded runs. Screenshots
+// stage real seeded states: three-foe combat, the act map, a 4-card draft
+// over the deck inventory, and the phase-2 boss about to summon.
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, type DossierCaps } from './vendor/makefun-game.ts';
 
 const RUN_SUMMARY = {
-  title: 'Emberfall Spire — 3 Heroes, 52 Cards, 16 Relics, 20 Foes, 8 Events, 2-Phase Boss, 15 Floors',
+  title: 'Emberfall Spire: Dawn Climb — 3 Heroes, 52 Cards, 16 Relics, 20 Foes, 8 Events, Branching Map, 2-Phase Boss, 15 Floors',
   floors: 15,
   cards: 52,
   relics: 16,

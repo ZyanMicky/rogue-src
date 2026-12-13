@@ -1,12 +1,16 @@
 // Hand-drawn inline SVG fighters: three heroes and thirteen enemy silhouettes.
+// v4 dawn pass: bigger expressive eyes, rosy cheeks, warm outlines so every
+// fighter pops against the bright parchment sky instead of sinking into it.
 export function playerArt(hero = 'knight') {
   if (hero === 'witch') return `<svg viewBox="0 0 190 230" aria-label="Ash Witch">
     <ellipse cx="95" cy="218" rx="62" ry="11" fill="rgba(0,0,0,.45)"/>
     <path d="M95 62 L148 214 L42 214 Z" fill="#3d1763"/><path d="M95 62 L124 214 L66 214 Z" fill="#5a2a8a"/>
-    <circle cx="95" cy="74" r="28" fill="#e8d8c8"/>
-    <path d="M34 62 Q95 38 156 62 L106 54 L124 2 L72 50 Z" fill="#241040" stroke="#c89aff" stroke-width="3"/>
-    <circle cx="86" cy="74" r="4" fill="#7fe8a8"/><circle cx="104" cy="74" r="4" fill="#7fe8a8"/>
-    <path d="M86 90 Q95 96 104 90" stroke="#5a2a3d" stroke-width="4" fill="none"/>
+    <circle cx="95" cy="74" r="30" fill="#ffe3c8" stroke="#8a5a12" stroke-width="3"/>
+    <path d="M34 62 Q95 38 156 62 L106 54 L124 2 L72 50 Z" fill="#5a2a8a" stroke="#ffd94d" stroke-width="4"/>
+    <circle cx="85" cy="74" r="7" fill="#fff"/><circle cx="105" cy="74" r="7" fill="#fff"/>
+    <circle cx="85" cy="75" r="3.6" fill="#128a3c"/><circle cx="105" cy="75" r="3.6" fill="#128a3c"/>
+    <circle cx="74" cy="86" r="6" fill="rgba(255,120,140,.55)"/><circle cx="116" cy="86" r="6" fill="rgba(255,120,140,.55)"/>
+    <path d="M86 92 Q95 99 104 92" stroke="#5a2a3d" stroke-width="4" fill="none" stroke-linecap="round"/>
     <path d="M126 108 L172 52" stroke="#5c3d1e" stroke-width="8"/><circle cx="176" cy="44" r="16" fill="#7fe8a8"/><circle cx="176" cy="44" r="28" fill="rgba(127,232,168,.3)"/>
     <path d="M58 150 Q95 134 132 150" stroke="#7fe8a8" stroke-width="6" fill="none"/>
     <circle cx="52" cy="122" r="12" fill="rgba(182,120,255,.5)"/><circle cx="140" cy="166" r="9" fill="rgba(127,232,168,.55)"/>
@@ -35,8 +39,9 @@ export function playerArt(hero = 'knight') {
     <path d="M95 98 Q106 112 95 126 Q84 112 95 98" fill="#e85d04"/>
     <circle cx="95" cy="48" r="31" fill="#c8cede" stroke="#7a8199" stroke-width="4"/>
     <path d="M64 44 Q95 8 126 44 L126 34 Q95 2 64 34 Z" fill="#e85d04"/>
-    <rect x="76" y="44" width="38" height="9" rx="4" fill="#1b1e30"/>
-    <circle cx="86" cy="48" r="3.4" fill="#ffd94d"/><circle cx="104" cy="48" r="3.4" fill="#ffd94d"/>
+    <rect x="72" y="41" width="46" height="14" rx="7" fill="#1b1e30"/>
+    <circle cx="86" cy="48" r="5" fill="#ffd94d"/><circle cx="104" cy="48" r="5" fill="#ffd94d"/>
+    <circle cx="87.5" cy="46.5" r="1.8" fill="#fff"/><circle cx="105.5" cy="46.5" r="1.8" fill="#fff"/>
     <path d="M132 92 L176 30 L186 38 L146 108 Z" fill="#e8ecf5" stroke="#9aa3b8" stroke-width="3"/>
     <rect x="126" y="100" width="26" height="9" rx="4" transform="rotate(52 139 104)" fill="#d99a3d"/>
     <path d="M40 96 Q14 120 22 162 L58 168 Q62 122 58 96 Z" fill="#8a2b3d" stroke="#ffd98a" stroke-width="4"/>
