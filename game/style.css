@@ -118,3 +118,93 @@ html,body{height:100%;overflow:hidden;background:#f7e3b5;font-family:Georgia,'Ti
 .deck-grid .card{width:128px;height:178px}.deck-grid .card-art{height:40px;font-size:34px}
 .deck-grid .card-name{font-size:15px;min-height:32px}.deck-grid .card-text{font-size:13px}
 .floater.staged{animation:none;opacity:1;font-size:33px}
+
+/* ===== v5 pass 1 — combat readability & drama (same dawn theme) =====
+   Fighters grow and get a sunrise halo so they pop off the parchment;
+   INTENT banners, nameplates, HP and status chips all step up a size;
+   hand cards are re-laid-out so name/type/text never clip or overflow. */
+.fighter{bottom:248px;width:272px}
+.fighter svg{width:238px;height:248px;overflow:visible;
+  background:radial-gradient(circle at 50% 42%,rgba(255,244,190,.85) 0%,rgba(255,214,110,.38) 46%,transparent 68%);
+  filter:drop-shadow(0 18px 13px rgba(122,72,10,.5))}
+.enemy-fighter{width:254px}
+.enemy-fighter svg{width:226px;height:242px}
+.nameplate{font-size:20px;border-width:3px;padding:2px 13px;box-shadow:0 3px 9px rgba(122,72,10,.35)}
+.enemy-fighter .nameplate{font-size:18px}
+.hpbar{height:29px;border-width:2px}
+.hptext{font-size:18px;line-height:25px;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.55)}
+.status-chip{font-size:16px;padding:3px 10px;box-shadow:0 2px 6px rgba(122,72,10,.3)}
+.intent{top:-62px;font-size:20px;padding:7px 14px;border-radius:15px;letter-spacing:.3px}
+#combat-log{width:220px;font-size:13.5px;line-height:1.32;padding:7px 11px}
+#combat-log b{font-size:15px}
+#combat-bar{height:256px;gap:9px;padding:4px 12px 12px}
+#energy-orb{width:98px;height:98px}
+#energy-orb b{font-size:41px}
+.pile{width:74px;height:124px;font-size:15px}
+.pile b{font-size:35px}
+#hand-label{font-size:20px}
+#hand{gap:7px}
+#hand .card{flex:0 1 148px;min-width:120px;height:206px;padding:7px}
+#hand .card-name{font-size:17.5px;min-height:37px;padding:0 21px 0 35px;text-align:left;line-height:1.06}
+#hand .card-art{height:34px;font-size:30px;margin:3px 0}
+.card-type{font-size:12.5px;letter-spacing:.6px;white-space:nowrap;
+  background:rgba(255,253,244,.75);border-radius:7px;padding:2px 4px}
+#hand .card-text{font-size:14.5px;font-weight:800;line-height:1.16;margin-top:4px;
+  background:rgba(255,253,244,.6);border-radius:8px;padding:4px 5px}
+.card-name{padding:0 8px 0 38px;text-align:left}
+.choice-row .card-text{font-size:15.5px;font-weight:800;line-height:1.2;
+  background:rgba(255,253,244,.6);border-radius:8px;padding:5px 6px;margin-top:5px}
+.choice-row .card-art{height:76px}
+/* Damage numbers: big, dark-outlined, readable over any fighter. */
+.floater{font-size:56px;letter-spacing:.5px;-webkit-text-stroke:2px #4a0d05;
+  text-shadow:0 3px 0 #fff6dc,0 0 20px rgba(255,255,255,.9)}
+.floater.block{-webkit-text-stroke-color:#06344a}
+.floater.heal{-webkit-text-stroke-color:#063d1c}
+.floater.staged{font-size:47px}
+/* Slash arc + star burst that land with every damage number. */
+.slash-fx{position:absolute;width:176px;height:176px;pointer-events:none;z-index:34;
+  border-top:15px solid #fff;border-radius:50%;transform:rotate(-38deg);
+  filter:drop-shadow(0 0 10px rgba(255,150,30,.95)) drop-shadow(3px 4px 0 rgba(216,31,53,.75));
+  animation:slashIn .45s ease-out forwards}
+.slash-fx:after{content:"";position:absolute;inset:22px;border-top:9px solid #ffd94d;border-radius:50%}
+.slash-fx.staged{animation:none;opacity:1}
+@keyframes slashIn{from{opacity:0;transform:rotate(-72deg) scale(.7)}35%{opacity:1}to{opacity:0;transform:rotate(-24deg) scale(1.12)}}
+.burst-fx{position:absolute;width:124px;height:124px;pointer-events:none;z-index:33;opacity:.9;
+  background:radial-gradient(circle,#fffbe8 0%,#ffd94d 42%,#ff8c1e 72%,transparent 74%);
+  clip-path:polygon(50% 0,59% 32%,88% 12%,68% 40%,100% 50%,68% 60%,88% 88%,59% 68%,50% 100%,41% 68%,12% 88%,32% 60%,0 50%,32% 40%,12% 12%,41% 32%);
+  animation:burstIn .5s ease-out forwards}
+.burst-fx.staged{animation:none;opacity:.92}
+@keyframes burstIn{from{opacity:0;transform:scale(.5) rotate(-14deg)}40%{opacity:.95}to{opacity:0;transform:scale(1.25) rotate(10deg)}}
+/* v5 pass 1b — fix overlaps seen in the first v5 frame: stagger the middle
+   INTENT banner up, shrink card type to fit one line, move the hotkey badge
+   to the card corner, keep damage numbers above the slash/burst. */
+.fighter{bottom:240px}
+.intent{top:-58px;font-size:19px;padding:6px 12px}
+.enemy-fighter[data-enemy="1"] .intent{top:-82px}
+#hand .card-type{font-size:11px;letter-spacing:0}
+#hand .card-name{font-size:16.5px;padding:0 6px 0 34px}
+.card-key{top:auto;bottom:6px;right:7px;background:rgba(255,253,244,.85);border:1px solid rgba(185,127,53,.6)}
+#energy-orb span{font-size:13px}
+.pile{font-size:13px;letter-spacing:.4px}
+.floater{z-index:36}
+.slash-fx{width:150px;height:150px}
+.burst-fx{width:98px;height:98px;opacity:.88}
+
+/* ===== v5 pass 2 — denser side panel & literal frame labels ===== */
+#mini-map{height:164px}
+#side-panel .relic-row{font-size:14px;line-height:1.42}
+.floor-progress{height:11px;background:#e8cf9e;border:2px solid #b97f35;border-radius:7px;overflow:hidden;margin-top:3px}
+.floor-fill{height:100%;background:linear-gradient(90deg,#ffb52e,#e85d04,#a11220)}
+.panel-act{font-size:12.5px;font-weight:900;letter-spacing:.4px;text-align:center;color:#7a2b02;margin-top:3px}
+.panel-stats{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:5px}
+.panel-stats span{font-size:13px;font-weight:900;text-align:center;background:#fffdf4;
+  border:2px solid #d99a3d;border-radius:8px;padding:2px 2px;white-space:nowrap}
+.price{font-size:20px}
+/* v5 pass 2b — final frame fixes from visual check. */
+.fighter{bottom:246px}
+.intent{top:-48px;font-size:18.5px;padding:6px 11px}
+.enemy-fighter[data-enemy="1"] .intent{top:-78px}
+.card-type{font-family:Arial,Helvetica,sans-serif;font-size:11.5px;letter-spacing:.4px}
+#hand .card-type{font-size:11px}
+.panel-stats span{font-size:11.5px;padding:2px 1px}
+.panel-act{font-size:12px;white-space:nowrap}
