@@ -2,25 +2,31 @@
 // Copies game/ and screenshots/ beside this file to /output (MAKEFUN_OUTPUT_DIR
 // locally) and writes dossier.json with the kit's vendored buildDossier.
 //
-// Dossier note (authored for this entry): the game is a 15-floor roguelike
-// deckbuilder — 34 cards, 10 relics, 13 enemy kinds, a two-phase boss, a
-// branching map of battle/elite/rest/shop/event rooms, energy-based card
-// combat with visible enemy intents, and deterministic seeded runs. The four
-// screenshots stage real seeded game states: full combat, the map, a card
-// reward, and the boss fight. Source is split by job under game/src/:
-// random, cards, enemies, relics, map, combat, art, audio, render, main.
+// Dossier note (authored for this v2 push): Emberfall Spire grew materially —
+// 3 playable heroes with distinct starter decks and passives, 52 cards (combo,
+// execute, thorns and aegis/storm powers), 16 relics with shop/rest/combat
+// hooks, 20 enemy kinds, 8 events, ascension levels, a deck inventory overlay,
+// and a two-phase boss that summons imps. The 15-floor, 3-act branching map,
+// energy/hand/intent combat and deterministic seeded runs carry over. The four
+// screenshots stage real seeded states: three-foe combat with DEFEND/ATTACK/
+// DEBUFF intents and damage numbers, the act map, a 4-card draft over the deck
+// inventory, and the phase-2 boss about to summon. Source split by job under
+// game/src/: random, cards, enemies, relics, map, combat, art, audio, render, main.
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, type DossierCaps } from './vendor/makefun-game.ts';
 
 const RUN_SUMMARY = {
-  title: 'Emberfall Spire — 15 Floors, 34 Cards, 10 Relics, 1 Boss',
+  title: 'Emberfall Spire — 3 Heroes, 52 Cards, 16 Relics, 20 Foes, 15 Floors',
   floors: 15,
-  cards: 34,
-  relics: 10,
-  enemyKinds: 13,
+  cards: 52,
+  relics: 16,
+  enemyKinds: 20,
   screenshots: ['1-combat.jpg', '2-map.jpg', '3-reward.jpg', '4-boss.jpg'],
+  heroes: 3,
+  events: 8,
+  acts: 3,
 } as const;
 
 const here = fileURLToPath(new URL('.', import.meta.url));

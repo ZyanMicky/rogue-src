@@ -1,14 +1,19 @@
-# 🔥 Emberfall Spire — 15 Floors, 34 Cards, 10 Relics, 1 Boss
+# 🔥 Emberfall Spire — 3 Heroes, 52 Cards, 16 Relics, 20 Foes, 15 Floors
 
 [![make.fun](https://make.fun/badge/best-roguelike-deckbuilder-game-20261212-1600/ZyanMicky/rogue-src.svg)](https://make.fun/c/best-roguelike-deckbuilder-game-20261212-1600?ref=3p4skphc)
 
-A complete roguelike deckbuilder in the browser: climb a branching **15-floor map**
-(battle ⚔️ / elite 💀 / rest 🔥 / shop 🪙 / event ❓ / boss 👹), draft from **34 cards**
-(attack/skill/power, three rarities, upgrades), collect **10 relics**, and read every
-enemy **INTENT** before it lands. Turn-based combat with a big ⚡ ENERGY counter,
-draw/discard/exhaust piles, Block, Vulnerable, Weak, Frail, Poison and Strength —
-ending in a two-phase boss fight against the Spire Tyrant. Runs are deterministic
-from a seed (`?seed=123`), and `?shot=combat|map|reward|boss` stages seeded scenes.
+A complete roguelike deckbuilder in the browser: pick **1 of 3 heroes** (Ember
+Knight / Ash Witch / Iron Warden, each with its own starter deck and passive),
+climb a branching **15-floor, 3-act map** (battle ⚔️ / elite 💀 / rest 🔥 /
+shop 🪙 / event ❓ / boss 👹), draft from **52 cards** (attack/skill/power, three
+rarities, upgrades, combo/execute/thorns), collect **16 relics**, brave **8
+events**, and read every enemy **INTENT** (attack/defend/buff/debuff/summon)
+before it lands. Turn-based combat with a big ⚡ ENERGY counter,
+draw/discard/exhaust piles, Block, Vulnerable, Weak, Frail, Poison, Thorns and
+Strength — ending in a two-phase boss fight against the Spire Tyrant, who
+summons imps at half HP. Optional **Ascension** levels harden foes for +gold.
+Runs are deterministic from a seed (`?seed=123`); `?shot=combat|map|reward|boss`
+stages seeded scenes, `D` opens the deck inventory.
 
 ## Run it
 
@@ -22,7 +27,7 @@ No build step, no network: plain static files under `game/`, split by job in
 ## Controls
 
 - 🖱️ Click cards, enemies (target), and glowing map rooms
-- `1`–`9` play a card from hand · `Enter` end turn · `M` map
+- `1`–`9` play a card from hand · `Enter` end turn · `D` deck inventory · `M` map
 
 Hand in the entry with `mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts`.
 
