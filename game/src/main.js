@@ -1,4 +1,4 @@
-// Emberfall Spire — Dawn Climb (v4): a 15-floor roguelike deckbuilder in bright
+// Emberfall Spire — Dawn Climb (v5 readability polish on v4): a 15-floor roguelike deckbuilder in bright
 // parchment and gold. Climb at sunrise, draft, fight, face the Tyrant.
 import { makeRng, seedFromQuery } from './random.js';
 import { HEROES, makeCard, rewardChoices, CARD_POOL } from './cards.js';
@@ -6,7 +6,7 @@ import { encounterFor, makeEnemy } from './enemies.js';
 import { generateMap, findNode, availableNodes } from './map.js';
 import { startCombat, playCard, endTurn, combatWon, checkRevive } from './combat.js';
 import { grantRelic, applyRelicGain, hasRelic, RELICS } from './relics.js';
-import { el, renderHud, fighterHtml, combatBarHtml, mapHtml, cardHtml, deckHtml, sidePanelHtml, toast, floater } from './render.js';
+import { el, renderHud, fighterHtml, combatBarHtml, mapHtml, cardHtml, deckHtml, sidePanelHtml, toast, floater, slashFx } from './render.js';
 import { sfx, toggleMute } from './audio.js';
 
 const rng = makeRng(seedFromQuery());
@@ -95,7 +95,7 @@ function renderCombat() {
   const logLines = combat.log.slice(-2).map((l) => `<div>${l}</div>`).join('');
   setStage(`${fighterHtml(run, combat)}
     <div id="combat-log"><b>⚔ TURN ${combat.turn} · FLOOR ${run.floor}/15</b>${logLines}</div>
-    ${sidePanelHtml(run)}
+    ${sidePanelHtml(run, combat)}
     ${combatBarHtml(combat)}`);
   document.querySelectorAll('#hand .card').forEach((cardEl) => {
     cardEl.onclick = () => playFromHand(Number(cardEl.dataset.hand));
@@ -110,7 +110,7 @@ function animateEvents(events) {
   for (const ev of events) {
     if (ev.kind === 'damage' || ev.kind === 'poison') {
       const i = combat.enemies.indexOf(ev.target);
-      floater(`-${ev.amount}`, 52 + i * 19, 560);
+      floater(`-${ev.amount}`, 32 + i * 17.5, 560);
       const f = el(`fighter-enemy-${i}`);
       if (f) { f.classList.add('hit'); setTimeout(() => f.classList.remove('hit'), 380); }
       sfx.hit();
@@ -422,8 +422,10 @@ function stageShot(kind) {
   screen = 'combat';
   renderCombat();
   // Staged damage numbers, frozen mid-flight so the frame shows the hit landing.
-  const staged = isBoss ? [['-21', 30.5, 500], ['☠️ -7', 43, 545, 'heal'], ['🛡️ BLOCKED', 3.5, 415, 'block']]
-                        : [['-14', 34.5, 470], ['☠️ -5', 41.5, 545, 'heal'], ['🌵 -3', 70, 485]];
+  const staged = isBoss ? [['-21', 29, 515], ['☠️ -7', 41.5, 562, 'heal'], ['🛡️ BLOCKED', 5, 425, 'block']]
+                        : [['-14', 31.5, 488], ['☠️ -5', 41.5, 560, 'heal'], ['🌵 -3', 66.5, 500]];
+  // v5: freeze the slash arc + burst on the foe who just took the hit.
+  slashFx(isBoss ? 36.5 : 37, 452, true);
   for (const [text, left, bottom, cls] of staged) {
     const d = document.createElement('div');
     d.className = `floater staged ${cls || ''}`; d.textContent = text;

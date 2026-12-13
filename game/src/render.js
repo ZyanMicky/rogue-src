@@ -50,7 +50,7 @@ export function cardHtml(card, index, energy) {
 export function fighterHtml(run, combat) {
   const player = { block: combat.block, strength: combat.strength, vuln: combat.vuln, weak: combat.weak, frail: combat.frail, thorns: combat.thorns, powers: combat.powers };
   let html = `<div class="floor-ground"></div>
-    <div class="fighter" id="fighter-player" style="left:8%">
+    <div class="fighter" id="fighter-player" style="left:6.5%">
       ${playerArt(run.hero)}
       <div class="nameplate">${(HEROES[run.hero] || HEROES.knight).icon} ${(HEROES[run.hero] || HEROES.knight).name} (You)</div>
       ${hpBar(run.hp, run.maxHp)}
@@ -59,13 +59,13 @@ export function fighterHtml(run, combat) {
   const living = combat.enemies;
   living.forEach((enemy, i) => {
     if (enemy.hp <= 0) return;
-    const left = living.length === 1 ? 52 : living.length === 2 ? 39 + i * 19 : 29 + i * 18;
+    const left = living.length === 1 ? 50 : living.length === 2 ? 38 + i * 20 : 27.5 + i * 17.5;
     const intent = intentLabel(enemy);
     const cls = intent.includes('DEFEND') ? 'defend' : intent.includes('BUFF') || intent.includes('DEBUFF') ? 'buff' : '';
     html += `<div class="fighter enemy-fighter" id="fighter-enemy-${i}" data-enemy="${i}" style="left:${left}%">
       <div class="intent ${cls}">${intent}</div>
       ${enemyArt(enemy)}
-      <div class="nameplate">${enemy.name}${enemy.phase === 2 ? ' — PHASE 2' : ''}</div>
+      <div class="nameplate">${enemy.name.replace('THE SPIRE TYRANT', 'SPIRE TYRANT')}${enemy.phase === 2 ? ' — PHASE 2' : ''}</div>
       ${hpBar(enemy.hp, enemy.maxHp)}
       <div class="status-row">${statusChips(enemy)}</div>
     </div>`;
@@ -103,7 +103,8 @@ export function mapHtml(run, availableIds) {
     nodes += `<g class="map-node ${cls}" data-node="${node.id}">
       <circle cx="${x(node.col)}" cy="${y(node.floor)}" r="${r}"/>
       <text x="${x(node.col)}" y="${y(node.floor) + 6}" font-size="${node.type === 'boss' ? 25 : 17}">${meta.icon}</text>
-      ${node.type === 'boss' || node.type === 'elite' ? `<text x="${x(node.col)}" y="${y(node.floor) + r + 13}" font-size="12" fill="#a11220">${meta.label}</text>` : ''}
+      ${node.type === 'boss' ? `<text x="${x(node.col)}" y="${y(node.floor) + r + 15}" font-size="13" fill="#a11220" stroke="#fff6dc" stroke-width="3" paint-order="stroke">BOSS · FLOOR 15</text>` : node.type === 'elite' ? `<text x="${x(node.col)}" y="${y(node.floor) + r + 13}" font-size="12" fill="#a11220">${meta.label}</text>` : ''}
+      ${node.id === run.currentNodeId ? `<text x="${x(node.col)}" y="${y(node.floor) - r - 7}" font-size="16" fill="#a11220" stroke="#fff6dc" stroke-width="3" paint-order="stroke">▼ YOU</text>` : ''}
     </g>`;
   }
   const actLabels = ['ACT I · ASHEN', 'ACT II · EMBER', 'ACT III · TYRANT'].map((a, i) => `<text x="24" y="${y(i * 5 + 2)}" font-size="16" fill="#7a2b02" font-weight="900" text-anchor="middle" transform="rotate(-90 24 ${y(i * 5 + 2)})">${a}</text>`).join('');
@@ -111,7 +112,7 @@ export function mapHtml(run, availableIds) {
   for (const row of run.map) for (const n of row) counts[n.type] = (counts[n.type] || 0) + 1;
   return `<div id="map-wrap">
     <div id="map-title">🗺️ MAP — 15 FLOORS · 3 ACTS TO THE BOSS</div>
-    <div id="map-sub">⚔️ ${counts.battle || 0} BATTLE &nbsp; 💀 ${counts.elite || 0} ELITE &nbsp; 🔥 ${counts.rest || 0} REST &nbsp; 🪙 ${counts.shop || 0} SHOP &nbsp; ❓ ${counts.event || 0} EVENT &nbsp; 👹 BOSS ends the run — click a glowing room</div>
+    <div id="map-sub">⚔️ ${counts.battle || 0} BATTLE &nbsp; 💀 ${counts.elite || 0} ELITE &nbsp; 🔥 ${counts.rest || 0} REST &nbsp; 🪙 ${counts.shop || 0} SHOP &nbsp; ❓ ${counts.event || 0} EVENT &nbsp; 👹 BOSS ends the run — ▼ YOU · click a glowing room</div>
     <svg id="map-svg" viewBox="0 0 ${W} ${H}">${actLabels}${lines}${nodes}</svg>
   </div>`;
 }
@@ -122,7 +123,22 @@ export function toast(message) {
   clearTimeout(toast._timer);
   toast._timer = setTimeout(() => { t.style.opacity = '0'; }, 2400);
 }
+// v5: a slash arc + star burst land with every damage number, so a hit
+// reads as an impact, not just a number. Staged shots freeze the same FX.
+export function slashFx(leftPct, bottomPx, staged = false) {
+  const burst = document.createElement('div');
+  burst.className = `burst-fx${staged ? ' staged' : ''}`;
+  burst.style.left = `calc(${leftPct}% - 49px)`;
+  burst.style.bottom = `${bottomPx - 49}px`;
+  const slash = document.createElement('div');
+  slash.className = `slash-fx${staged ? ' staged' : ''}`;
+  slash.style.left = `calc(${leftPct}% - 75px)`;
+  slash.style.bottom = `${bottomPx - 75}px`;
+  el('floaters').append(burst, slash);
+  if (!staged) setTimeout(() => { burst.remove(); slash.remove(); }, 550);
+}
 export function floater(text, leftPct, bottomPx, cls = '') {
+  if (!cls) slashFx(leftPct + 3, bottomPx - 46);
   const d = document.createElement('div');
   d.className = `floater ${cls}`;
   d.textContent = text;
@@ -147,7 +163,7 @@ export function deckHtml(run) {
 
 // v4 side panel: branching mini-map (boss on top, you in red), floor/boss
 // indicator and every relic by name — visible inside the combat frame itself.
-export function sidePanelHtml(run) {
+export function sidePanelHtml(run, combat = null) {
   const W = 182, H = 196;
   const x = (col) => 24 + col * 44;
   const y = (floor) => H - 12 - floor * ((H - 30) / 14);
@@ -170,10 +186,18 @@ export function sidePanelHtml(run) {
   const relicRows = run.relics.length
     ? run.relics.map((id) => { const r = RELICS.find((v) => v.id === id); return `<div class="relic-row">${r.icon} ${r.name}</div>`; }).join('')
     : '<div class="relic-row">— none yet, slay an elite —</div>';
+  const boss = combat ? combat.enemies.find((e) => e.kind === 'boss') : null;
+  const bossLine = boss && boss.phase === 2 ? '👹 BOSS PHASE 2 · SUMMONS IMPS'
+    : run.floor >= 15 ? '👹 BOSS: SPIRE TYRANT · NOW!'
+    : '👹 BOSS: SPIRE TYRANT · FLOOR 15';
+  const act = run.floor <= 5 ? 'ACT I · ASHEN' : run.floor <= 10 ? 'ACT II · EMBER' : 'ACT III · TYRANT';
   return `<aside id="side-panel">
     <h3>🗺️ MAP · FLOOR ${run.floor}/15</h3>
-    <div class="boss-line">👹 BOSS: SPIRE TYRANT · FLOOR 15</div>
+    <div class="boss-line">${bossLine}</div>
     <svg id="mini-map" viewBox="0 0 ${W} ${H}">${lines}${nodes}</svg>
+    <div class="floor-progress"><div class="floor-fill" style="width:${Math.round((run.floor / 15) * 100)}%"></div></div>
+    <div class="panel-act">${act} · ${run.floor >= 15 ? 'BOSS' : `${15 - run.floor} TO BOSS`}</div>
+    <div class="panel-stats"><span>🂠 DECK ${run.deck.length}</span><span>🪙 GOLD ${run.gold}</span><span>🧪 POTION ×${run.potions}</span><span>❤ HP ${Math.max(0, run.hp)}/${run.maxHp}</span></div>
     <div class="relic-head">🏺 RELICS ${run.relics.length}/16</div>
     ${relicRows}
   </aside>`;
