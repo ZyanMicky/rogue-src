@@ -420,8 +420,8 @@ function stageShot(kind) {
   screen = 'combat';
   renderCombat();
   // Staged damage numbers, frozen mid-flight so the frame shows the hit landing.
-  const staged = isBoss ? [['-21', 47, 470], ['☠️ -7', 52, 540, 'heal'], ['BLOCKED', 15, 425, 'block']]
-                        : [['-14', 40, 470], ['☠️ -5', 45, 545, 'heal'], ['🌵 -3', 78, 480]];
+  const staged = isBoss ? [['-21', 44, 478], ['☠️ -7', 54, 548, 'heal'], ['🛡️ BLOCKED', 12, 438, 'block']]
+                        : [['-14', 38, 482], ['☠️ -5', 47, 552, 'heal'], ['🌵 -3', 79, 492]];
   for (const [text, left, bottom, cls] of staged) {
     const d = document.createElement('div');
     d.className = `floater staged ${cls || ''}`; d.textContent = text;
