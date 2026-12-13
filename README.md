@@ -6,7 +6,10 @@
 
 A complete roguelike deckbuilder in the browser, lit like sunrise — bright
 parchment and gold, with the branching mini-map, boss marker and labelled
-relic list inside every combat frame. Pick **1 of 3 heroes** (Ember
+relic list inside every combat frame. The v5 readability pass adds bigger
+halo-lit fighters, staggered INTENT banners, outlined damage numbers with a
+slash arc and burst, clip-free hand cards, a side-panel run strip
+(deck/gold/potion/HP) with floor progress, and a boss PHASE 2 callout. Pick **1 of 3 heroes** (Ember
 Knight / Ash Witch / Iron Warden, each with its own starter deck and passive),
 climb a branching **15-floor, 3-act map** (battle ⚔️ / elite 💀 / rest 🔥 /
 shop 🪙 / event ❓ / boss 👹), draft from **52 cards** (attack/skill/power, three
