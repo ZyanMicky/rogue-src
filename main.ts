@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { buildDossier, type DossierCaps } from './vendor/makefun-game.ts';
 
 const RUN_SUMMARY = {
-  title: 'Emberfall Spire — 3 Heroes, 52 Cards, 16 Relics, 20 Foes, 15 Floors',
+  title: 'Emberfall Spire — 3 Heroes, 52 Cards, 16 Relics, 20 Foes, 8 Events, 2-Phase Boss, 15 Floors',
   floors: 15,
   cards: 52,
   relics: 16,

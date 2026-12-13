@@ -1,6 +1,8 @@
-# 🔥 Emberfall Spire — 3 Heroes, 52 Cards, 16 Relics, 20 Foes, 15 Floors
+# 🔥 Emberfall Spire — 3 Heroes, 52 Cards, 16 Relics, 20 Foes, 8 Events, 2-Phase Boss, 15 Floors
 
-[![make.fun](https://make.fun/badge/best-roguelike-deckbuilder-game-20261212-1600/ZyanMicky/rogue-src.svg)](https://make.fun/c/best-roguelike-deckbuilder-game-20261212-1600?ref=3p4skphc)
+[![make.fun · best-roguelike-deckbuilder-game-20261212-1600](https://make.fun/badge/best-roguelike-deckbuilder-game-20261212-1600.svg)](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261212-1600?utm_source=github&utm_medium=readme&utm_campaign=best-roguelike-deckbuilder-game-20261212-1600)
+[![rank](https://make.fun/badge/best-roguelike-deckbuilder-game-20261212-1600/ZyanMicky/rogue-src/rank.svg)](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261212-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-roguelike-deckbuilder-game-20261212-1600)
+[![reward](https://make.fun/badge/best-roguelike-deckbuilder-game-20261212-1600/ZyanMicky/rogue-src/reward.svg)](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261212-1600?utm_source=github&utm_medium=readme&utm_campaign=best-roguelike-deckbuilder-game-20261212-1600)
 
 A complete roguelike deckbuilder in the browser: pick **1 of 3 heroes** (Ember
 Knight / Ash Witch / Iron Warden, each with its own starter deck and passive),
